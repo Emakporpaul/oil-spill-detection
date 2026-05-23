@@ -1,0 +1,37 @@
+# YOLOv8s-seg — fast baseline model
+# Use this first to confirm if training works end-to-end
+
+model: yolov8s-seg.pt
+data: data/raw/oil-spill-segmentation-3/data.yaml
+
+# Training
+epochs: 50
+imgsz: 640
+batch: 16
+workers: 2
+device: 0
+
+# Optimizer
+optimizer: SGD
+lr0: 0.01
+lrf: 0.01
+momentum: 0.937
+weight_decay: 0.0005
+warmup_epochs: 3
+
+# Augmentation (It is important for small datasets)
+hsv_h: 0.015
+hsv_s: 0.7
+hsv_v: 0.4
+fliplr: 0.5
+flipud: 0.1
+mosaic: 1.0
+scale: 0.5
+translate: 0.1
+
+# Logging
+project: runs/segment
+name: yolov8s_baseline
+save: true
+plots: true
+val: true

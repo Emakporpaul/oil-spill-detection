@@ -1,0 +1,38 @@
+# YOLOv8m-seg — final production model
+# Run this after yolov8s baseline confirms convergence
+
+model: yolov8m-seg.pt
+data: data/raw/oil-spill-segmentation-3/data.yaml
+
+# Training
+epochs: 100
+imgsz: 640
+batch: 16
+workers: 2
+device: 0
+
+# Optimizer
+optimizer: AdamW
+lr0: 0.001
+lrf: 0.01
+momentum: 0.937
+weight_decay: 0.0005
+warmup_epochs: 5
+
+# Augmentation
+hsv_h: 0.015
+hsv_s: 0.7
+hsv_v: 0.4
+fliplr: 0.5
+flipud: 0.1
+mosaic: 1.0
+scale: 0.5
+translate: 0.1
+copy_paste: 0.1
+
+# Logging
+project: runs/segment
+name: yolov8m_final
+save: true
+plots: true
+val: true
