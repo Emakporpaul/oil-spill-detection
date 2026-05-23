@@ -1,0 +1,11 @@
+venv/
+runs/
+data/raw/
+data/processed/
+__pycache__/
+*.pyc
+.env
+*.pt
+*.onnx
+mlruns/
+.ipynb_checkpoints/
