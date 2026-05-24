@@ -6,32 +6,67 @@
   <title>Oil Spill Detection Dashboard</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0d1117; color: #e6edf3; min-height: 100vh; }
+    body { font-family: "Segoe UI", system-ui, sans-serif; background: #0d1117; color: #e6edf3; min-height: 100vh; }
+
     header { background: #161b22; border-bottom: 1px solid #30363d; padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; }
     header .logo { width: 36px; height: 36px; background: linear-gradient(135deg, #1D9E75, #534AB7); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
     header h1 { font-size: 1.2rem; font-weight: 600; }
     header .badge { background: #1D9E75; color: #fff; font-size: 0.7rem; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
     .status-dot { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #8b949e; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #3fb950; box-shadow: 0 0 6px #3fb950; }
-    main { max-width: 1200px; margin: 2rem auto; padding: 0 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+
+    main { max-width: 1300px; margin: 2rem auto; padding: 0 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
     .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 1.5rem; }
-    .card h2 { font-size: 0.9rem; font-weight: 600; color: #8b949e; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; }
+    .card h2 { font-size: 0.85rem; font-weight: 600; color: #8b949e; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; }
+    .full-width { grid-column: 1 / -1; }
+
     .upload-zone { border: 2px dashed #30363d; border-radius: 8px; padding: 2rem; text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
     .upload-zone:hover, .upload-zone.dragover { border-color: #1D9E75; background: rgba(29,158,117,0.05); }
     .upload-zone .icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
     .upload-zone p { color: #8b949e; font-size: 0.9rem; }
     .upload-zone strong { color: #e6edf3; }
     #file-input { display: none; }
-    .btn { display: inline-flex; align-items: center; gap: 0.5rem; background: #1D9E75; color: #fff; border: none; border-radius: 8px; padding: 0.65rem 1.4rem; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.2s; margin-top: 1rem; width: 100%; justify-content: center; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; background: #1D9E75; color: #fff; border: none; border-radius: 8px; padding: 0.65rem 1.4rem; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.2s; margin-top: 1rem; width: 100%; }
     .btn:hover { background: #178361; }
     .btn:disabled { background: #30363d; color: #8b949e; cursor: not-allowed; }
-    .preview-wrap { position: relative; border-radius: 8px; overflow: hidden; background: #0d1117; min-height: 200px; display: flex; align-items: center; justify-content: center; }
-    .preview-wrap img { width: 100%; border-radius: 8px; display: block; }
+
+    .img-panel { border-radius: 8px; overflow: hidden; background: #0d1117; min-height: 220px; display: flex; align-items: center; justify-content: center; position: relative; }
+    .img-panel img { width: 100%; border-radius: 8px; display: block; }
+    .img-label { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.6); color: #fff; font-size: 0.7rem; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
     .placeholder { color: #30363d; font-size: 3rem; }
+
+    /* Stats row */
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
     .stat { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 1rem; text-align: center; }
     .stat .value { font-size: 1.6rem; font-weight: 700; color: #1D9E75; }
     .stat .label { font-size: 0.75rem; color: #8b949e; margin-top: 0.25rem; }
+
+    /* Severity banner */
+    .severity { border-radius: 8px; padding: 1rem 1.5rem; margin-bottom: 1.5rem; display: none; align-items: center; gap: 1rem; }
+    .severity.minor    { background: rgba(29,158,117,0.15); border: 1px solid #1D9E75; }
+    .severity.moderate { background: rgba(210,153,34,0.15); border: 1px solid #d2991e; }
+    .severity.severe   { background: rgba(216,90,48,0.15);  border: 1px solid #D85A30; }
+    .severity .sev-icon { font-size: 2rem; }
+    .severity .sev-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.2rem; }
+    .severity.minor    .sev-title { color: #1D9E75; }
+    .severity.moderate .sev-title { color: #d2991e; }
+    .severity.severe   .sev-title { color: #D85A30; }
+    .severity .sev-sub { font-size: 0.85rem; color: #8b949e; }
+
+    /* Cleanup recommendation */
+    .recommendation { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 1rem 1.5rem; margin-bottom: 1.5rem; display: none; }
+    .recommendation h3 { font-size: 0.8rem; color: #8b949e; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+    .recommendation p { font-size: 0.9rem; line-height: 1.6; color: #e6edf3; }
+
+    /* Per-class summary */
+    .class-summary { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .cls-pill { padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem; }
+    .cls-pill.rainbow   { background: rgba(29,158,117,0.2); color: #1D9E75; border: 1px solid #1D9E75; }
+    .cls-pill.sheen     { background: rgba(83,74,183,0.2);  color: #9b8ff7; border: 1px solid #534AB7; }
+    .cls-pill.truecolor { background: rgba(216,90,48,0.2);  color: #f0805a; border: 1px solid #D85A30; }
+
+    /* Detection table */
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
     th { text-align: left; padding: 0.5rem 0.75rem; color: #8b949e; font-weight: 600; border-bottom: 1px solid #30363d; }
     td { padding: 0.6rem 0.75rem; border-bottom: 1px solid #21262d; }
@@ -41,16 +76,18 @@
     .badge-sheen     { background: rgba(83,74,183,0.2);  color: #9b8ff7; }
     .badge-truecolor { background: rgba(216,90,48,0.2);  color: #f0805a; }
     .cls-badge { padding: 2px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
-    .conf-bar { background: #21262d; border-radius: 4px; height: 6px; width: 80px; display: inline-block; vertical-align: middle; margin-right: 6px; }
+    .conf-bar { background: #21262d; border-radius: 4px; height: 6px; width: 70px; display: inline-block; vertical-align: middle; margin-right: 6px; }
     .conf-fill { height: 100%; border-radius: 4px; background: #1D9E75; }
+
     .spinner { display: none; width: 20px; height: 20px; border: 3px solid #30363d; border-top-color: #1D9E75; border-radius: 50%; animation: spin 0.7s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .empty { text-align: center; color: #8b949e; padding: 2rem; font-size: 0.9rem; }
-    .full-width { grid-column: 1 / -1; }
+
     @media (max-width: 768px) { main { grid-template-columns: 1fr; } .full-width { grid-column: 1; } }
   </style>
 </head>
 <body>
+
 <header>
   <div class="logo">🛢️</div>
   <h1>Oil Spill Detection</h1>
@@ -60,12 +97,15 @@
     <span id="status-text">Connecting...</span>
   </div>
 </header>
+
 <main>
+
+  <!-- Upload -->
   <div class="card">
     <h2>📁 Upload Image</h2>
     <div class="upload-zone" id="upload-zone">
       <div class="icon">🛩️</div>
-      <p><strong>Drop a drone/aerial image here</strong></p>
+      <p><strong>Drop a drone / aerial image here</strong></p>
       <p>or click to browse · JPEG / PNG · max 10 MB</p>
     </div>
     <input type="file" id="file-input" accept="image/jpeg,image/png">
@@ -74,103 +114,223 @@
       <span id="btn-text">Run Detection</span>
     </button>
   </div>
+
+  <!-- Image comparison -->
   <div class="card">
-    <h2>🖼️ Uploaded Image</h2>
-    <div class="preview-wrap" id="preview-wrap">
-      <div class="placeholder">🌊</div>
+    <h2>🖼️ Original &nbsp;→&nbsp; Annotated</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+      <div>
+        <p style="font-size:0.7rem;color:#8b949e;margin-bottom:0.4rem;">ORIGINAL</p>
+        <div class="img-panel" id="original-panel">
+          <div class="placeholder">🌊</div>
+        </div>
+      </div>
+      <div>
+        <p style="font-size:0.7rem;color:#8b949e;margin-bottom:0.4rem;">ANNOTATED</p>
+        <div class="img-panel" id="annotated-panel">
+          <div class="placeholder">🔍</div>
+        </div>
+      </div>
     </div>
-    <p style="font-size:0.75rem;color:#8b949e;margin-top:0.5rem;" id="img-info"></p>
+    <p style="font-size:0.72rem;color:#8b949e;margin-top:0.5rem;" id="img-info"></p>
   </div>
+
+  <!-- Full results section -->
   <div class="card full-width">
     <h2>📊 Detection Results</h2>
+
+    <!-- Stats -->
     <div class="stats">
       <div class="stat"><div class="value" id="stat-detections">—</div><div class="label">Detections</div></div>
       <div class="stat"><div class="value" id="stat-area">—</div><div class="label">Total Area (m²)</div></div>
       <div class="stat"><div class="value" id="stat-time">—</div><div class="label">Inference (ms)</div></div>
     </div>
-    <div id="table-wrap"><div class="empty">Upload an image and run detection to see results.</div></div>
-  </div>
-</main>
-<script>
-let selectedFile = null;
 
+    <!-- Severity banner -->
+    <div class="severity" id="severity-banner">
+      <div class="sev-icon" id="sev-icon"></div>
+      <div>
+        <div class="sev-title" id="sev-title"></div>
+        <div class="sev-sub" id="sev-sub"></div>
+      </div>
+    </div>
+
+    <!-- Cleanup recommendation -->
+    <div class="recommendation" id="recommendation">
+      <h3>🧹 Recommended Cleanup Method</h3>
+      <p id="rec-text"></p>
+    </div>
+
+    <!-- Per-class summary -->
+    <div class="class-summary" id="class-summary"></div>
+
+    <!-- Detection table -->
+    <div id="table-wrap">
+      <div class="empty">Upload an image and run detection to see results.</div>
+    </div>
+
+  </div>
+
+</main>
+
+<script>
+// ── Cleanup recommendations per dominant class ───────────────────────
+const RECOMMENDATIONS = {
+  rainbow: "Rainbow sheen indicates a very thin oil film (< 0.3 microns). Recommended method: natural dispersion and monitoring. The thin film will typically dissipate within hours. Deploy observation buoys and monitor affected area. No heavy intervention required.",
+  sheen:   "Sheen indicates a thin oil layer (0.3 - 5 microns). Recommended method: mechanical skimming with weir skimmers for calm conditions, or chemical dispersants if the spill is spreading rapidly. Deploy containment booms around the perimeter. Alert coast guard and initiate wildlife monitoring.",
+  truecolor: "True color oil indicates a thick continuous oil layer (> 5 microns). This is the most serious classification. Recommended method: immediate deployment of containment booms, heavy-duty drum skimmers, and vacuum trucks. Consider in-situ burning if conditions permit. Mobilise full emergency response team immediately."
+};
+
+// ── Severity thresholds (m²) ─────────────────────────────────────────
+function getSeverity(area) {
+  if (area < 500)   return { level: "minor",    icon: "🟢", label: "Minor Spill",    sub: "Area < 500 m² · Low environmental risk · Monitor and assess" };
+  if (area < 5000)  return { level: "moderate", icon: "🟡", label: "Moderate Spill", sub: "Area 500 – 5,000 m² · Moderate risk · Activate response team" };
+  return               { level: "severe",   icon: "🔴", label: "Severe Spill",   sub: "Area > 5,000 m² · High environmental risk · Deploy full emergency response" };
+}
+
+// ── Health check ─────────────────────────────────────────────────────
 async function checkHealth() {
   try {
-    const res = await fetch('/health');
+    const res  = await fetch("/health");
     const data = await res.json();
-    const dot = document.getElementById('status-dot');
-    const txt = document.getElementById('status-text');
+    const dot  = document.getElementById("status-dot");
+    const txt  = document.getElementById("status-text");
     if (data.model_loaded) {
-      dot.style.background = '#3fb950';
-      dot.style.boxShadow = '0 0 6px #3fb950';
-      txt.textContent = 'Model ready';
+      dot.style.background = "#3fb950";
+      dot.style.boxShadow  = "0 0 6px #3fb950";
+      txt.textContent      = "Model ready";
     } else {
-      dot.style.background = '#f85149';
-      txt.textContent = 'Model not loaded';
+      dot.style.background = "#f85149";
+      txt.textContent      = "Model not loaded";
     }
   } catch {
-    document.getElementById('status-text').textContent = 'API offline';
-    document.getElementById('status-dot').style.background = '#f85149';
+    document.getElementById("status-text").textContent      = "API offline";
+    document.getElementById("status-dot").style.background  = "#f85149";
   }
 }
 checkHealth();
 
-const uploadZone = document.getElementById('upload-zone');
-const fileInput = document.getElementById('file-input');
-const runBtn = document.getElementById('run-btn');
+// ── File handling ────────────────────────────────────────────────────
+let selectedFile = null;
+const uploadZone = document.getElementById("upload-zone");
+const fileInput  = document.getElementById("file-input");
+const runBtn     = document.getElementById("run-btn");
 
-uploadZone.addEventListener('click', () => fileInput.click());
-uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
-uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
-uploadZone.addEventListener('drop', e => { e.preventDefault(); uploadZone.classList.remove('dragover'); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
-fileInput.addEventListener('change', () => { if (fileInput.files[0]) handleFile(fileInput.files[0]); });
+uploadZone.addEventListener("click", () => fileInput.click());
+uploadZone.addEventListener("dragover", e => { e.preventDefault(); uploadZone.classList.add("dragover"); });
+uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("dragover"));
+uploadZone.addEventListener("drop", e => {
+  e.preventDefault(); uploadZone.classList.remove("dragover");
+  if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener("change", () => { if (fileInput.files[0]) handleFile(fileInput.files[0]); });
 
 function handleFile(file) {
   selectedFile = file;
   runBtn.disabled = false;
+
+  // Show original image preview
   const reader = new FileReader();
   reader.onload = e => {
-    document.getElementById('preview-wrap').innerHTML = '<img src="' + e.target.result + '" alt="preview">';
-    document.getElementById('img-info').textContent = file.name + ' · ' + (file.size / 1024).toFixed(0) + ' KB';
+    document.getElementById("original-panel").innerHTML =
+      "<img src='" + e.target.result + "' alt='original'>";
+    document.getElementById("img-info").textContent =
+      file.name + " · " + (file.size / 1024).toFixed(0) + " KB";
   };
   reader.readAsDataURL(file);
-  uploadZone.querySelector('p').innerHTML = '<strong>' + file.name + '</strong> selected';
+  uploadZone.querySelector("p").innerHTML = "<strong>" + file.name + "</strong> selected";
+
+  // Reset annotated panel
+  document.getElementById("annotated-panel").innerHTML = "<div class='placeholder'>🔍</div>";
 }
 
-runBtn.addEventListener('click', async () => {
+// ── Run detection ────────────────────────────────────────────────────
+runBtn.addEventListener("click", async () => {
   if (!selectedFile) return;
   runBtn.disabled = true;
-  document.getElementById('spinner').style.display = 'inline-block';
-  document.getElementById('btn-text').textContent = 'Analysing...';
+  document.getElementById("spinner").style.display    = "inline-block";
+  document.getElementById("btn-text").textContent     = "Analysing...";
+
   try {
     const formData = new FormData();
-    formData.append('file', selectedFile);
-    const res = await fetch('/predict', { method: 'POST', body: formData });
+    formData.append("file", selectedFile);
+    const res  = await fetch("/predict", { method: "POST", body: formData });
     const data = await res.json();
-    if (!res.ok) { alert('Error ' + res.status + ': ' + data.detail); return; }
+    if (!res.ok) { alert("Error " + res.status + ": " + data.detail); return; }
     renderResults(data);
   } catch (err) {
-    alert('Request failed: ' + err.message);
+    alert("Request failed: " + err.message);
   } finally {
     runBtn.disabled = false;
-    document.getElementById('spinner').style.display = 'none';
-    document.getElementById('btn-text').textContent = 'Run Detection';
+    document.getElementById("spinner").style.display = "none";
+    document.getElementById("btn-text").textContent  = "Run Detection";
   }
 });
 
+// ── Render all results ───────────────────────────────────────────────
 function renderResults(data) {
-  document.getElementById('stat-detections').textContent = data.detections.length;
-  document.getElementById('stat-area').textContent = data.total_area_m2.toLocaleString();
-  document.getElementById('stat-time').textContent = data.inference_ms;
+
+  // 1. Annotated image
+  if (data.annotated_image) {
+    document.getElementById("annotated-panel").innerHTML =
+      "<img src='data:image/jpeg;base64," + data.annotated_image + "' alt='annotated'>";
+  }
+
+  // 2. Stats
+  document.getElementById("stat-detections").textContent = data.detections.length;
+  document.getElementById("stat-area").textContent       = data.total_area_m2.toLocaleString();
+  document.getElementById("stat-time").textContent       = data.inference_ms;
+
   if (data.detections.length === 0) {
-    document.getElementById('table-wrap').innerHTML = '<div class="empty">No oil spills detected in this image.</div>';
+    document.getElementById("severity-banner").style.display    = "none";
+    document.getElementById("recommendation").style.display     = "none";
+    document.getElementById("class-summary").innerHTML          = "";
+    document.getElementById("table-wrap").innerHTML =
+      "<div class='empty'>No oil spills detected in this image.</div>";
     return;
   }
+
+  // 3. Severity banner
+  const sev = getSeverity(data.total_area_m2);
+  const banner = document.getElementById("severity-banner");
+  banner.className = "severity " + sev.level;
+  banner.style.display = "flex";
+  document.getElementById("sev-icon").textContent  = sev.icon;
+  document.getElementById("sev-title").textContent = sev.label;
+  document.getElementById("sev-sub").textContent   = sev.sub;
+
+  // 4. Cleanup recommendation — based on dominant class by count
+  const classCounts = {};
+  data.detections.forEach(d => { classCounts[d.cls] = (classCounts[d.cls] || 0) + 1; });
+  const dominant = Object.entries(classCounts).sort((a, b) => b[1] - a[1])[0][0];
+  const rec = document.getElementById("recommendation");
+  rec.style.display = "block";
+  document.getElementById("rec-text").textContent = RECOMMENDATIONS[dominant] ||
+    "Assess the spill and contact environmental response authorities.";
+
+  // 5. Per-class summary pills
+  const summary = document.getElementById("class-summary");
+  summary.innerHTML = Object.entries(classCounts).map(([cls, count]) =>
+    "<div class='cls-pill " + cls + "'>" +
+    (cls === "rainbow" ? "🟢" : cls === "sheen" ? "🟣" : "🟠") +
+    " " + cls + " &times; " + count + "</div>"
+  ).join("");
+
+  // 6. Detection table
   const rows = data.detections.map(d => {
     const confPct = Math.round(d.confidence * 100);
-    return '<tr><td>' + (d.id + 1) + '</td><td><span class="cls-badge badge-' + d.cls + '">' + d.cls + '</span></td><td><span class="conf-bar"><span class="conf-fill" style="width:' + confPct + '%"></span></span>' + confPct + '%</td><td>' + d.area_m2.toLocaleString() + ' m\u00b2</td><td style="color:#8b949e;font-size:0.8rem">[' + d.bbox.map(v => Math.round(v)).join(', ') + ']</td></tr>';
-  }).join('');
-  document.getElementById('table-wrap').innerHTML = '<table><thead><tr><th>#</th><th>Class</th><th>Confidence</th><th>Est. Area</th><th>Bounding Box</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    return "<tr>" +
+      "<td>" + (d.id + 1) + "</td>" +
+      "<td><span class='cls-badge badge-" + d.cls + "'>" + d.cls + "</span></td>" +
+      "<td><span class='conf-bar'><span class='conf-fill' style='width:" + confPct + "%'></span></span>" + confPct + "%</td>" +
+      "<td>" + d.area_m2.toLocaleString() + " m\u00b2</td>" +
+      "<td style='color:#8b949e;font-size:0.8rem'>[" + d.bbox.map(v => Math.round(v)).join(", ") + "]</td>" +
+      "</tr>";
+  }).join("");
+
+  document.getElementById("table-wrap").innerHTML =
+    "<table><thead><tr><th>#</th><th>Class</th><th>Confidence</th><th>Est. Area</th><th>Bounding Box</th></tr></thead><tbody>" +
+    rows + "</tbody></table>";
 }
 </script>
 </body>

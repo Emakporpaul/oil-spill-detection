@@ -23,6 +23,7 @@ Usage (Docker):
 import io
 import sys
 import time
+import base64
 import logging
 from pathlib import Path
 from contextlib import asynccontextmanager
@@ -68,11 +69,12 @@ class Detection(BaseModel):
 
 class PredictResponse(BaseModel):
     """Full inference response for one image."""
-    filename:      str
-    detections:    List[Detection]
-    total_area_m2: float          # sum of all detected spill areas
-    inference_ms:  float          # server-side inference time in milliseconds
-    model:         str            # weights file used
+    filename:        str
+    detections:      List[Detection]
+    total_area_m2:   float   # sum of all detected spill areas
+    inference_ms:    float   # server-side inference time in milliseconds
+    model:           str     # weights file used
+    annotated_image: str     # base64-encoded annotated JPEG with masks overlaid
 
 
 class HealthResponse(BaseModel):
@@ -237,12 +239,18 @@ async def predict(file: UploadFile = File(..., description="JPEG or PNG aerial/d
         for d in result["detections"]
     ]
 
+    # Encode annotated image as base64 so the dashboard can display it directly
+    annotated_bgr  = result["annotated"]
+    _, buffer      = cv2.imencode(".jpg", annotated_bgr, [cv2.IMWRITE_JPEG_QUALITY, 90])
+    annotated_b64  = base64.b64encode(buffer).decode("utf-8")
+
     return PredictResponse(
-        filename      = file.filename or "unknown",
-        detections    = detections,
-        total_area_m2 = result["total_area_m2"],
-        inference_ms  = inference_ms,
-        model         = WEIGHTS_PATH.name,
+        filename        = file.filename or "unknown",
+        detections      = detections,
+        total_area_m2   = result["total_area_m2"],
+        inference_ms    = inference_ms,
+        model           = WEIGHTS_PATH.name,
+        annotated_image = annotated_b64,
     )
 
 @app.get(
