@@ -1,0 +1,10 @@
+venv/
+data/
+notebooks/
+mlruns/
+__pycache__/
+*.pyc
+.env
+.git/
+runs/segment/*/weights/last.pt
+*.zip
