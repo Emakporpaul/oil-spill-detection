@@ -31,7 +31,7 @@ from typing import List
 import cv2
 import numpy as np
 from fastapi import FastAPI, File, UploadFile, HTTPException
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, HTMLResponse
 from pydantic import BaseModel
 
 # Path setup — allows `src` imports when running from project root or Docker
@@ -201,7 +201,8 @@ async def predict(file: UploadFile = File(..., description="JPEG or PNG aerial/d
     # --- Save to a temp file for predict_image() ---
     # predict_image() expects a file path; we write to /tmp to avoid
     # persisting user uploads on the server.
-    tmp_path = Path("/tmp") / (file.filename or "upload.jpg")
+    tmp_path = Path("runs/predictions/tmp_upload.jpg")
+    tmp_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path.write_bytes(contents)
 
     # --- Run inference ---
@@ -243,3 +244,20 @@ async def predict(file: UploadFile = File(..., description="JPEG or PNG aerial/d
         inference_ms  = inference_ms,
         model         = WEIGHTS_PATH.name,
     )
+
+@app.get(
+    "/",
+    response_class    = HTMLResponse,
+    summary           = "Web dashboard",
+    tags              = ["monitoring"],
+    include_in_schema = False,
+    )
+
+async def dashboard():
+    """
+    Serves the visual web dashboard for interactive oil spill detection.
+    Allows users to upload an image and see annotated results with a
+    detection table and spill area estimates.
+    """
+    html_path = ROOT / "api" / "dashboard.html"
+    return HTMLResponse(content=html_path.read_text(encoding="utf-8"))

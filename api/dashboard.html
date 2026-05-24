@@ -1,0 +1,177 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oil Spill Detection Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0d1117; color: #e6edf3; min-height: 100vh; }
+    header { background: #161b22; border-bottom: 1px solid #30363d; padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; }
+    header .logo { width: 36px; height: 36px; background: linear-gradient(135deg, #1D9E75, #534AB7); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+    header h1 { font-size: 1.2rem; font-weight: 600; }
+    header .badge { background: #1D9E75; color: #fff; font-size: 0.7rem; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+    .status-dot { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #8b949e; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #3fb950; box-shadow: 0 0 6px #3fb950; }
+    main { max-width: 1200px; margin: 2rem auto; padding: 0 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 1.5rem; }
+    .card h2 { font-size: 0.9rem; font-weight: 600; color: #8b949e; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; }
+    .upload-zone { border: 2px dashed #30363d; border-radius: 8px; padding: 2rem; text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+    .upload-zone:hover, .upload-zone.dragover { border-color: #1D9E75; background: rgba(29,158,117,0.05); }
+    .upload-zone .icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .upload-zone p { color: #8b949e; font-size: 0.9rem; }
+    .upload-zone strong { color: #e6edf3; }
+    #file-input { display: none; }
+    .btn { display: inline-flex; align-items: center; gap: 0.5rem; background: #1D9E75; color: #fff; border: none; border-radius: 8px; padding: 0.65rem 1.4rem; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.2s; margin-top: 1rem; width: 100%; justify-content: center; }
+    .btn:hover { background: #178361; }
+    .btn:disabled { background: #30363d; color: #8b949e; cursor: not-allowed; }
+    .preview-wrap { position: relative; border-radius: 8px; overflow: hidden; background: #0d1117; min-height: 200px; display: flex; align-items: center; justify-content: center; }
+    .preview-wrap img { width: 100%; border-radius: 8px; display: block; }
+    .placeholder { color: #30363d; font-size: 3rem; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+    .stat { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 1rem; text-align: center; }
+    .stat .value { font-size: 1.6rem; font-weight: 700; color: #1D9E75; }
+    .stat .label { font-size: 0.75rem; color: #8b949e; margin-top: 0.25rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th { text-align: left; padding: 0.5rem 0.75rem; color: #8b949e; font-weight: 600; border-bottom: 1px solid #30363d; }
+    td { padding: 0.6rem 0.75rem; border-bottom: 1px solid #21262d; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #21262d; }
+    .badge-rainbow   { background: rgba(29,158,117,0.2); color: #1D9E75; }
+    .badge-sheen     { background: rgba(83,74,183,0.2);  color: #9b8ff7; }
+    .badge-truecolor { background: rgba(216,90,48,0.2);  color: #f0805a; }
+    .cls-badge { padding: 2px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+    .conf-bar { background: #21262d; border-radius: 4px; height: 6px; width: 80px; display: inline-block; vertical-align: middle; margin-right: 6px; }
+    .conf-fill { height: 100%; border-radius: 4px; background: #1D9E75; }
+    .spinner { display: none; width: 20px; height: 20px; border: 3px solid #30363d; border-top-color: #1D9E75; border-radius: 50%; animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .empty { text-align: center; color: #8b949e; padding: 2rem; font-size: 0.9rem; }
+    .full-width { grid-column: 1 / -1; }
+    @media (max-width: 768px) { main { grid-template-columns: 1fr; } .full-width { grid-column: 1; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="logo">🛢️</div>
+  <h1>Oil Spill Detection</h1>
+  <span class="badge">YOLOv8s</span>
+  <div class="status-dot">
+    <div class="dot" id="status-dot"></div>
+    <span id="status-text">Connecting...</span>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <h2>📁 Upload Image</h2>
+    <div class="upload-zone" id="upload-zone">
+      <div class="icon">🛩️</div>
+      <p><strong>Drop a drone/aerial image here</strong></p>
+      <p>or click to browse · JPEG / PNG · max 10 MB</p>
+    </div>
+    <input type="file" id="file-input" accept="image/jpeg,image/png">
+    <button class="btn" id="run-btn" disabled>
+      <span class="spinner" id="spinner"></span>
+      <span id="btn-text">Run Detection</span>
+    </button>
+  </div>
+  <div class="card">
+    <h2>🖼️ Uploaded Image</h2>
+    <div class="preview-wrap" id="preview-wrap">
+      <div class="placeholder">🌊</div>
+    </div>
+    <p style="font-size:0.75rem;color:#8b949e;margin-top:0.5rem;" id="img-info"></p>
+  </div>
+  <div class="card full-width">
+    <h2>📊 Detection Results</h2>
+    <div class="stats">
+      <div class="stat"><div class="value" id="stat-detections">—</div><div class="label">Detections</div></div>
+      <div class="stat"><div class="value" id="stat-area">—</div><div class="label">Total Area (m²)</div></div>
+      <div class="stat"><div class="value" id="stat-time">—</div><div class="label">Inference (ms)</div></div>
+    </div>
+    <div id="table-wrap"><div class="empty">Upload an image and run detection to see results.</div></div>
+  </div>
+</main>
+<script>
+let selectedFile = null;
+
+async function checkHealth() {
+  try {
+    const res = await fetch('/health');
+    const data = await res.json();
+    const dot = document.getElementById('status-dot');
+    const txt = document.getElementById('status-text');
+    if (data.model_loaded) {
+      dot.style.background = '#3fb950';
+      dot.style.boxShadow = '0 0 6px #3fb950';
+      txt.textContent = 'Model ready';
+    } else {
+      dot.style.background = '#f85149';
+      txt.textContent = 'Model not loaded';
+    }
+  } catch {
+    document.getElementById('status-text').textContent = 'API offline';
+    document.getElementById('status-dot').style.background = '#f85149';
+  }
+}
+checkHealth();
+
+const uploadZone = document.getElementById('upload-zone');
+const fileInput = document.getElementById('file-input');
+const runBtn = document.getElementById('run-btn');
+
+uploadZone.addEventListener('click', () => fileInput.click());
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop', e => { e.preventDefault(); uploadZone.classList.remove('dragover'); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', () => { if (fileInput.files[0]) handleFile(fileInput.files[0]); });
+
+function handleFile(file) {
+  selectedFile = file;
+  runBtn.disabled = false;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('preview-wrap').innerHTML = '<img src="' + e.target.result + '" alt="preview">';
+    document.getElementById('img-info').textContent = file.name + ' · ' + (file.size / 1024).toFixed(0) + ' KB';
+  };
+  reader.readAsDataURL(file);
+  uploadZone.querySelector('p').innerHTML = '<strong>' + file.name + '</strong> selected';
+}
+
+runBtn.addEventListener('click', async () => {
+  if (!selectedFile) return;
+  runBtn.disabled = true;
+  document.getElementById('spinner').style.display = 'inline-block';
+  document.getElementById('btn-text').textContent = 'Analysing...';
+  try {
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+    const res = await fetch('/predict', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (!res.ok) { alert('Error ' + res.status + ': ' + data.detail); return; }
+    renderResults(data);
+  } catch (err) {
+    alert('Request failed: ' + err.message);
+  } finally {
+    runBtn.disabled = false;
+    document.getElementById('spinner').style.display = 'none';
+    document.getElementById('btn-text').textContent = 'Run Detection';
+  }
+});
+
+function renderResults(data) {
+  document.getElementById('stat-detections').textContent = data.detections.length;
+  document.getElementById('stat-area').textContent = data.total_area_m2.toLocaleString();
+  document.getElementById('stat-time').textContent = data.inference_ms;
+  if (data.detections.length === 0) {
+    document.getElementById('table-wrap').innerHTML = '<div class="empty">No oil spills detected in this image.</div>';
+    return;
+  }
+  const rows = data.detections.map(d => {
+    const confPct = Math.round(d.confidence * 100);
+    return '<tr><td>' + (d.id + 1) + '</td><td><span class="cls-badge badge-' + d.cls + '">' + d.cls + '</span></td><td><span class="conf-bar"><span class="conf-fill" style="width:' + confPct + '%"></span></span>' + confPct + '%</td><td>' + d.area_m2.toLocaleString() + ' m\u00b2</td><td style="color:#8b949e;font-size:0.8rem">[' + d.bbox.map(v => Math.round(v)).join(', ') + ']</td></tr>';
+  }).join('');
+  document.getElementById('table-wrap').innerHTML = '<table><thead><tr><th>#</th><th>Class</th><th>Confidence</th><th>Est. Area</th><th>Bounding Box</th></tr></thead><tbody>' + rows + '</tbody></table>';
+}
+</script>
+</body>
+</html>
