@@ -9,6 +9,7 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-1.0-teal)
 ![Docker](https://img.shields.io/badge/Docker-ready-blue)
 ![mAP50](https://img.shields.io/badge/Mask%20mAP50-0.772-brightgreen)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Hugging%20Face-yellow?style=flat-square&logo=huggingface)](https://emakporpaul-oil-spill-detection.hf.space)
 
 ---
 
