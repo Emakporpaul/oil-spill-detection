@@ -62,7 +62,7 @@ common in academic literature. This gives:
 - **Direct area estimation** from mask pixel counts
 ---
 
-## 🏗️ System architecture
+## System architecture
 
 ```
 Drone Image (JPEG/PNG)
