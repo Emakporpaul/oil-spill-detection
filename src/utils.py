@@ -3,11 +3,11 @@ import numpy as np
 from pathlib import Path
 
 
-# Colour per class — BGR for OpenCV
+# Colours in BGR format (OpenCV) — chosen for high visibility on aerial imagery
 CLASS_COLOURS = {
-    0: (29, 158, 117),   # rainbow  — teal
-    1: (83, 74, 183),    # sheen    — purple
-    2: (216, 90, 48),    # truecolor — coral
+    0: (117, 255, 51),    # rainbow   — bright lime green
+    1: (255, 51, 204),    # sheen     — bright magenta
+    2: (51, 133, 255),    # truecolor — bright orange-red
 }
 
 CLASS_NAMES = {
@@ -23,7 +23,7 @@ DEFAULT_METRES_PER_PIXEL = 0.15
 
 
 def overlay_masks(image: np.ndarray, masks, boxes, class_ids,
-                  confidences, alpha: float = 0.4) -> np.ndarray:
+                  confidences, alpha: float = 0.55) -> np.ndarray:
     """
     Draws segmentation masks + bounding boxes + labels onto image.
     Returns annotated copy.
